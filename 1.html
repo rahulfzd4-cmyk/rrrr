@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>NEET Biology Demo Test</title>
+<style>
+body{font-family:Arial;margin:0;padding:20px;}
+#container{display:flex;}
+#main{width:72%;}
+#palette{width:28%;padding-left:10px;border-left:2px solid #ccc;}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+.box{height:30px;line-height:30px;text-align:center;border:1px solid #888;cursor:pointer;background:#eee;}
+.box.attempted{background:#2ecc71;color:#fff;}
+.option{border:1px solid #ccc;padding:8px;margin:6px 0;cursor:pointer;}
+.option.sel{background:#d4f8d4;border-color:#2ecc71;}
+#timer{font-size:18px;color:#c0392b;font-weight:bold;}
+</style>
+</head>
+<body>
+
+<div id="startPage" style="text-align:center">
+<img src="PASTE_LOGO_URL" width="120"><br>
+<h1>YOUR COACHING NAME</h1>
+<p><b>NEET Test Demo</b><br>10 Questions | 15 Minutes<br>+4 Correct | –1 Wrong</p>
+<p><b>Syllabus:</b> Class 11 & 12 Biology</p>
+<button onclick="startTest()" style="font-size:18px;padding:12px 30px">START TEST</button>
+</div>
+
+<div id="testPage" style="display:none">
+<div id="timer">Time Left: 15:00</div>
+<div id="container">
+<div id="main">
+<h3 id="qText"></h3>
+<div id="opts"></div>
+<button onclick="prev()">Previous</button>
+<button onclick="next()">Next</button>
+<button onclick="submitTest()">Submit</button>
+<h3 id="result"></h3>
+</div>
+<div id="palette">
+<h4>Questions</h4>
+<div class="palette" id="pal"></div>
+</div>
+</div>
+</div>
+
+<script>
+var questions=[
+ {q:"Powerhouse of the cell?",o:["Nucleus","Mitochondria","Ribosome","Lysosome"],a:1},
+ {q:"Water conducting tissue?",o:["Phloem","Xylem","Cambium","Cortex"],a:1},
+ {q:"Part of neuron receiving signals?",o:["Axon","Dendrites","Cell body","Synapse"],a:1},
+ {q:"Vitamin essential for blood clotting?",o:["Vitamin A","Vitamin K","Vitamin D","Vitamin C"],a:1},
+ {q:"Main component of cell membrane?",o:["Protein","Carbohydrate","Lipid","Nucleic acid"],a:2},
+ {q:"Blood cells fighting infection?",o:["Red","White","Platelets","Plasma"],a:1},
+ {q:"Functional unit of kidney?",o:["Neuron","Nephron","Alveoli","Hepatocyte"],a:1},
+ {q:"Plant food-making process?",o:["Respiration","Photosynthesis","Transpiration","Fermentation"],a:1},
+ {q:"Gas released in photosynthesis?",o:["CO2","O2","Nitrogen","Methane"],a:1},
+ {q:"Hormone regulating blood sugar?",o:["Insulin","Adrenaline","Thyroxine","Cortisol"],a:0}
+];
+
+var cur=0, resp={}, time=900;
+
+function startTest(){
+ document.getElementById("startPage").style.display="none";
+ document.getElementById("testPage").style.display="block";
+ buildPalette();
+ showQ(0);
+ startTimer();
+}
+
+function buildPalette(){
+ var h="";
+ for(var i=0;i<questions.length;i++)
+  h+='<div class="box" id="b'+i+'" onclick="showQ('+i+')">'+(i+1)+'</div>';
+ document.getElementById("pal").innerHTML=h;
+}
+
+function showQ(i){
+ cur=i;
+ document.getElementById("qText").innerHTML="Q"+(i+1)+". "+questions[i].q;
+ var ohtml="";
+ for(var j=0;j<4;j++){
+  var sel=(resp[i]==j)?"sel":"";
+  ohtml+='<div class="option '+sel+'" onclick="select('+j+')">'+questions[i].o[j]+'</div>';
+ }
+ document.getElementById("opts").innerHTML=ohtml;
+}
+
+function select(j){
+ resp[cur]=j;
+ document.getElementById("b"+cur).classList.add("attempted");
+ showQ(cur);
+}
+
+function next(){ if(cur<questions.length-1) showQ(cur+1); }
+function prev(){ if(cur>0) showQ(cur-1); }
+
+function startTimer(){
+ setInterval(function(){
+  var m=Math.floor(time/60), s=time%60;
+  document.getElementById("timer").innerHTML="Time Left: "+m+":"+s;
+  time--;
+  if(time<0) submitTest();
+ },1000);
+}
+
+function submitTest(){
+ var score=0;
+ for(var i in resp){
+  if(resp[i]==questions[i].a) score+=4;
+  else score-=1;
+ }
+ document.getElementById("result").innerHTML="<b>Final Score:</b> "+score+"/40";
+}
+</script>
+
+</body>
+</html>
